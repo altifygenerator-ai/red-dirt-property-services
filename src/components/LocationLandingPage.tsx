@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import Header from "@/components/Header";
+import HotSpringsProjectCard from "@/components/HotSpringsProjectCard";
 import Footer from "@/components/Footer";
 import TrustStrip from "@/components/TrustStrip";
 import GoogleReviews from "@/components/GoogleReviews";
@@ -182,6 +183,7 @@ export default function LocationLandingPage({ page }: LocationLandingPageProps) 
         </div>
       </section>
 
+      {page.slug === "hot-springs-ar" ? <HotSpringsProjectCard /> : null}
       <RelatedLinksSection links={page.related} />
 
       <Footer />

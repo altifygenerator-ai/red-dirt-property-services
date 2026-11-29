@@ -60,6 +60,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly" as const,
       priority: 1,
     },
+    { url: `${baseUrl}/projects/hot-springs-tree-and-debris-cleanup`, lastModified: new Date("2026-11-29T00:00:00-06:00") },
     ...uniqueSlugs.map((slug) => ({
       url: `${baseUrl}/${slug}`,
       lastModified: slug === "hot-springs-tree-removal" ? new Date("2026-11-12T00:00:00-06:00") : lastModified,
