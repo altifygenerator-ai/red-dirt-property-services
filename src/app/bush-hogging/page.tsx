@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import Header from "@/components/Header";
+import CompletedProjectCards from "@/components/CompletedProjectCards";
 import QuoteForm from "@/components/QuoteForm";
 import Footer from "@/components/Footer";
 import TrustStrip from "@/components/TrustStrip";
@@ -229,6 +230,7 @@ export default function BushHoggingPage() {
         </div>
       </section>
 
+      <CompletedProjectCards slugs={["bonnerdale-18-acre-brush-hogging"]}/>
       <RelatedLinksSection
         title="Other cleanup help for overgrown rural places."
         text="Brush work often ties into hauling, storm cleanup, and getting a whole property usable again."
