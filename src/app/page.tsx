@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Header from "@/components/Header";
+import HotSpringsProjectCard from "@/components/HotSpringsProjectCard";
 import Hero from "@/components/Hero";
 import TrustStrip from "@/components/TrustStrip";
 import GoogleReviews from "@/components/GoogleReviews";
@@ -75,6 +76,7 @@ export default function Home() {
       <VideoProofSection />
       <BeforeAfterSection />
       <GalleryPreview />
+      <HotSpringsProjectCard />
       <PricingNote />
       <HowItWorks />
       <WhoWeHelp />
