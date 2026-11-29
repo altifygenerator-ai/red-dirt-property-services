@@ -84,6 +84,7 @@ export default function Header() {
             Pricing
           </Link>
 
+          <Link href="/projects" className="transition hover:text-white">Our Work</Link>
           <Link href="/#about" className="transition hover:text-white">
             About
           </Link>

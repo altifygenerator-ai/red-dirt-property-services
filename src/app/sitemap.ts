@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { allSeoPageSlugs } from "@/data/seoPages";
 import { siteData } from "@/data/site";
+import { completedProjects } from "@/data/completedProjects";
 
 const lastModified = new Date("2026-11-09T00:00:00-06:00");
 
@@ -61,6 +62,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     { url: `${baseUrl}/projects/hot-springs-tree-and-debris-cleanup`, lastModified: new Date("2026-11-29T00:00:00-06:00") },
+    {url: `${baseUrl}/projects`, lastModified: new Date("2026-11-29T00:00:00-06:00")},
+    ...completedProjects.map(p=>({url:`${baseUrl}/projects/${p.slug}`, lastModified:new Date("2026-11-29T00:00:00-06:00")})),
     ...uniqueSlugs.map((slug) => ({
       url: `${baseUrl}/${slug}`,
       lastModified: slug === "hot-springs-tree-removal" ? new Date("2026-11-12T00:00:00-06:00") : lastModified,

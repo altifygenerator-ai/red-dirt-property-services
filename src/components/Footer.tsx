@@ -78,6 +78,7 @@ export default function Footer() {
 
             <p>Based around Amity & Glenwood, Arkansas</p>
 
+            <Link href="/projects" className="hover:text-white">Completed Projects</Link>
             <Link href="/#quote-form" className="pt-2 hover:text-white">
               Get a Free Quote
             </Link>
