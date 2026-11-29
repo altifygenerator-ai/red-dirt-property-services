@@ -41,6 +41,7 @@ export async function POST(request: Request) {
       source_page: sourcePage, referrer: clean(formData.get("referrer")),
       utm_source: clean(formData.get("utmSource")), utm_medium: clean(formData.get("utmMedium")),
       utm_campaign: clean(formData.get("utmCampaign")), landing_page: clean(formData.get("landingPage")),
+      gclid: clean(formData.get("gclid")), gbraid: clean(formData.get("gbraid")), wbraid: clean(formData.get("wbraid")),
     };
 
     if (!name || !phone || !location || !service || !details) {
@@ -58,7 +59,7 @@ export async function POST(request: Request) {
       return NextResponse.json({message:"Your request could not be saved. Please call or text 870-828-2562."},{status:503});
     }
     if (!process.env.RESEND_API_KEY) {
-      return NextResponse.json({ok:true,notificationSent:false,message:"Your request was saved, but the email alert was unavailable. Please call or text for the quickest reply."});
+      return NextResponse.json({ok:true,accepted:true,notificationSent:false,message:"Your request was saved, but the email alert was unavailable. Please call or text for the quickest reply."});
     }
 
     const safe = {
@@ -118,10 +119,10 @@ ${details}
     if (!response.ok) {
       const errorText = await response.text();
       console.error("Resend quote form error:", errorText);
-      return NextResponse.json({ok:true,notificationSent:false,message:"Your request was saved, but the email alert could not send. Please call or text for the quickest reply."});
+      return NextResponse.json({ok:true,accepted:true,notificationSent:false,message:"Your request was saved, but the email alert could not send. Please call or text for the quickest reply."});
     }
 
-    return NextResponse.json({ ok: true, notificationSent: true });
+    return NextResponse.json({ ok: true, accepted: true, notificationSent: true });
   } catch (error) {
     console.error("Quote form error:", error);
     return NextResponse.json(

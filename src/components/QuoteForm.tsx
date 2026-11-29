@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import { siteData } from "@/data/site";
 import { readAttribution } from "@/components/LeadTracker";
+import { trackAdsConversion } from "@/lib/googleAds";
 
 const serviceOptions = [
   "Property cleanup",
@@ -22,7 +23,7 @@ const serviceOptions = [
 
 type SubmitState = "idle" | "sending" | "success" | "error";
 
-export default function QuoteForm() {
+export default function QuoteForm({ defaultService = "", jobHint }: { defaultService?: string; jobHint?: string } = {}) {
   const [status, setStatus] = useState<SubmitState>("idle");
   const [message, setMessage] = useState("");
 
@@ -38,6 +39,7 @@ export default function QuoteForm() {
     formData.set("utmMedium", source.utm_medium);
     formData.set("utmCampaign", source.utm_campaign);
     formData.set("landingPage", source.landing_page);
+    for (const key of ["gclid","gbraid","wbraid"] as const) formData.set(key, source[key] || "");
 
     setStatus("sending");
     setMessage("");
@@ -48,12 +50,13 @@ export default function QuoteForm() {
         body: formData,
       });
 
-      const result = (await response.json()) as { message?: string;notificationSent?: boolean };
+      const result = (await response.json()) as { message?: string;notificationSent?: boolean;accepted?: boolean };
 
       if (!response.ok) {
         throw new Error(result.message ?? "The quote form could not be sent.");
       }
 
+      if (result.accepted === true) trackAdsConversion("quote_submit");
       form.reset();
       setStatus("success");
       setMessage(result.notificationSent===false
@@ -82,7 +85,7 @@ export default function QuoteForm() {
         </h2>
         <p className="mt-4 text-sm leading-6 text-white/62">
           Send the basics here. For photos, you can still text them to{" "}
-          <a className="font-bold text-[#d8c2a5]" href={`tel:${siteData.phoneHref}`}>
+          <a className="font-bold text-[#d8c2a5]" href={`sms:${siteData.phoneHref}`}>
             {siteData.phone}
           </a>{" "}
           after the form goes through.
@@ -126,7 +129,7 @@ export default function QuoteForm() {
 
         <label className="quote-field">
           <span>Type of work *</span>
-          <select name="service" defaultValue="" required>
+          <select name="service" defaultValue={defaultService} required>
             <option value="" disabled>
               Choose the closest fit
             </option>
@@ -143,7 +146,7 @@ export default function QuoteForm() {
           <textarea
             name="details"
             rows={5}
-            placeholder="Tell us about the work, property access, approximate size, or number of windows. Photos of gutters or windows help with a quote."
+            placeholder={jobHint || "Tell us about the work, property access and approximate size. Photos help with a quote."}
             required
           />
         </label>

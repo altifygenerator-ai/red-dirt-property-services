@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import Header from "@/components/Header";
+import QuoteForm from "@/components/QuoteForm";
 import Footer from "@/components/Footer";
 import TrustStrip from "@/components/TrustStrip";
 import GoogleReviews from "@/components/GoogleReviews";
@@ -106,9 +107,9 @@ export default function BushHoggingPage() {
 
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <Link href={`tel:${siteData.phoneHref}`} className="btn btn-primary">
-                Call or Text Photos
+                Call {siteData.phone}
               </Link>
-              <Link href="/#quote-form" className="btn btn-secondary">
+              <Link href="#quote-form" className="btn btn-secondary">
                 Get a Quote
               </Link>
             </div>
@@ -118,6 +119,7 @@ export default function BushHoggingPage() {
 
       <TrustStrip />
       <GoogleReviews />
+      <section className="section bg-[#211915]"><div className="container grid gap-8 lg:grid-cols-2 lg:items-start"><div><p className="eyebrow mb-4">Get a local quote</p><h2 className="text-4xl font-bold text-white">How much acreage needs cut?</h2><p className="mt-4 text-white/75">Send the town, estimated acres, brush height, terrain and access. Open acreage may qualify for our starting acre rate; rough areas and travel need a custom quote.</p><a className="btn btn-secondary mt-6" href={`sms:${siteData.phoneHref}`}>Text job photos</a></div><QuoteForm defaultService="Bush hogging / brush cutting" jobHint="Approximate acres, brush height, terrain and access."/></div></section>
 
       <section className="section">
         <div className="container grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">

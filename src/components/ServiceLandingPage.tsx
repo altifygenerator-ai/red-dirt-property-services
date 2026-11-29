@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import Header from "@/components/Header";
+import QuoteForm from "@/components/QuoteForm";
 import Footer from "@/components/Footer";
 import TrustStrip from "@/components/TrustStrip";
 import GoogleReviews from "@/components/GoogleReviews";
@@ -61,6 +62,9 @@ export default function ServiceLandingPage({ page }: ServiceLandingPageProps) {
   };
 
   const schema = [serviceSchema, breadcrumbSchema];
+  const junk = /junk-removal|cleanouts/.test(page.slug);
+  const brush = /brush-hogging|bush-hogging/.test(page.slug);
+  const priority = junk || brush;
 
   return (
     <main>
@@ -100,7 +104,7 @@ export default function ServiceLandingPage({ page }: ServiceLandingPageProps) {
               <a href={`tel:${siteData.phoneHref}`} className="btn btn-primary">
                 Call {siteData.phone}
               </a>
-              <Link href="/#quote-form" className="btn btn-secondary">
+              <Link href={priority ? "#quote-form" : "/#quote-form"} className="btn btn-secondary">
                 {page.secondaryCta}
               </Link>
             </div>
@@ -120,6 +124,7 @@ export default function ServiceLandingPage({ page }: ServiceLandingPageProps) {
 
       <TrustStrip />
       <GoogleReviews />
+      {priority ? <section className="section bg-[#211915]"><div className="container grid gap-8 lg:grid-cols-2 lg:items-start"><div><p className="eyebrow mb-4">Local estimates</p><h2 className="text-4xl font-bold text-white">{junk ? "Tell us what you need hauled off." : "Tell us about your acreage."}</h2><p className="mt-4 text-white/75">{junk ? "Include the type and amount of junk, stairs or access, and the town. Photos help us price the job." : "Include estimated acreage, brush height, access, slopes and any hidden obstacles. Easy open acreage and rough terrain are priced differently."}</p><a className="btn btn-secondary mt-6" href={`sms:${siteData.phoneHref}`}>Text job photos</a></div><QuoteForm defaultService={junk ? (/cleanouts/.test(page.slug) ? "Cleanout" : "Junk removal / hauling") : "Bush hogging / brush cutting"} jobHint={junk ? "What needs hauled off? Approximate load size, access and town." : "Approximate acres, brush height, terrain and access."}/></div></section> : null}
 
       <section className="section">
         <div className="container grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
