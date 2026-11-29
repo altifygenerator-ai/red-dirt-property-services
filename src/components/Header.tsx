@@ -91,9 +91,9 @@ export default function Header() {
 
         <Link
           href={`tel:${siteData.phoneHref}`}
-          className="btn btn-primary hidden sm:inline-flex"
+          className="btn btn-primary inline-flex"
         >
-          Call / Text
+          Call Us
         </Link>
       </div>
     </header>
