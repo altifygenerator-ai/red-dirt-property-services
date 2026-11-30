@@ -1,10 +1,9 @@
 // Optional Google Ads integration. No customer information is sent.
-const redDirtAdsId = "AW-18602703759";
-export const googleAdsId = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID || redDirtAdsId;
+// This is the verified account ID supplied for Red Dirt.
+export const googleAdsId = "AW-18602703759";
 type Event = "quote_submit" | "call_click" | "text_click";
 const labels: Record<Event,string|undefined> = {
-  quote_submit: process.env.NEXT_PUBLIC_GOOGLE_ADS_QUOTE_LABEL ||
-    (googleAdsId === redDirtAdsId ? "Q_dwCO6wsMIdEI_3uqZF" : undefined),
+  quote_submit: "Q_dwCO6wsMIdEI_3uqZF",
   call_click: process.env.NEXT_PUBLIC_GOOGLE_ADS_CALL_LABEL,
   text_click: process.env.NEXT_PUBLIC_GOOGLE_ADS_TEXT_LABEL,
 };
