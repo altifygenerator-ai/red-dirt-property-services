@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { siteData } from "@/data/site";
 import LeadTracker from "@/components/LeadTracker";
-import GoogleAdsTag from "@/components/GoogleAdsTag";
+import { googleAdsId } from "@/lib/googleAds";
 import "./globals.css";
 
 const siteUrl = siteData.siteUrl;
@@ -245,6 +245,22 @@ export default function RootLayout({
 
   return (
     <html lang="en">
+      <head>
+        {/* Initialize before hydration, only on the real public website. */}
+        <script id="red-dirt-google-tag" dangerouslySetInnerHTML={{ __html: `
+          (function () {
+            if (!/^(www\\.)?reddirtpropertyservicesar\\.com$/i.test(location.hostname) || location.pathname.startsWith("/office")) return;
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+            window.gtag("js", new Date());
+            window.gtag("config", ${JSON.stringify(googleAdsId)});
+            var script = document.createElement("script");
+            script.async = true;
+            script.src = "https://www.googletagmanager.com/gtag/js?id=" + ${JSON.stringify(googleAdsId)};
+            document.head.appendChild(script);
+          })();
+        ` }} />
+      </head>
       <body>
         <script
           type="application/ld+json"
@@ -254,7 +270,6 @@ export default function RootLayout({
         />
         {children}
         <LeadTracker business="red_dirt" />
-        <GoogleAdsTag />
         <Analytics />
       </body>
     </html>
