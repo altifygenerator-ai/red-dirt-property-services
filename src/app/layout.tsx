@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { siteData } from "@/data/site";
 import LeadTracker from "@/components/LeadTracker";
-import { googleAdsId } from "@/lib/googleAds";
+import { googleTagContainerId } from "@/lib/googleAds";
 import "./globals.css";
 
 const siteUrl = siteData.siteUrl;
@@ -246,17 +246,28 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
-        {/* Initialize before hydration, only on the real public website. */}
+        {/* Google's current container-based tag, initialized before hydration. */}
         <script id="red-dirt-google-tag" dangerouslySetInnerHTML={{ __html: `
           (function () {
             if (!/^(www\\.)?reddirtpropertyservicesar\\.com$/i.test(location.hostname) || location.pathname.startsWith("/office")) return;
+            if (window.__redDirtGoogleTagInitialized) return;
+            window.__redDirtGoogleTagInitialized = true;
             window.dataLayer = window.dataLayer || [];
             window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
             window.gtag("js", new Date());
-            window.gtag("config", ${JSON.stringify(googleAdsId)});
             var script = document.createElement("script");
+            script.id = "red-dirt-google-tag-loader";
             script.async = true;
-            script.src = "https://www.googletagmanager.com/gtag/js?id=" + ${JSON.stringify(googleAdsId)};
+            script.src = "https://www.googletagmanager.com/gtm.js?id=" + ${JSON.stringify(googleTagContainerId)};
+            script.dataset.status = "loading";
+            script.onload = function () {
+              script.dataset.status = "loaded";
+              if (new URLSearchParams(location.search).has("ads_debug")) console.info("[Red Dirt Ads] Google tag script loaded.");
+            };
+            script.onerror = function () {
+              script.dataset.status = "error";
+              console.warn("[Red Dirt Ads] Google tag script could not load. Check network or tracking protection.");
+            };
             document.head.appendChild(script);
           })();
         ` }} />
