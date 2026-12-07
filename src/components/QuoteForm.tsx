@@ -56,13 +56,15 @@ export default function QuoteForm({ defaultService = "", jobHint }: { defaultSer
         throw new Error(result.message ?? "The quote form could not be sent.");
       }
 
-      if (result.accepted === true) trackAdsConversion("quote_submit");
       form.reset();
       setStatus("success");
       setMessage(result.notificationSent===false
         ? "Your request is saved in our office. Our email alert may be delayed, so call or text 870-828-2562 if you need a quick response."
         : "Got it. Your quote request was received. We can follow up by call, text, or email."
       );
+      if (result.accepted === true) {
+        trackAdsConversion("quote_submit", () => window.location.assign("/quote-confirmation"));
+      }
     } catch (error) {
       setStatus("error");
       setMessage(
@@ -151,7 +153,7 @@ export default function QuoteForm({ defaultService = "", jobHint }: { defaultSer
           />
         </label>
 
-        <button className="btn btn-primary w-full" type="submit" disabled={status === "sending"}>
+        <button className="btn btn-primary w-full" type="submit" disabled={status === "sending" || status === "success"}>
           {status === "sending" ? "Sending..." : "Send Quote Request"}
         </button>
 
