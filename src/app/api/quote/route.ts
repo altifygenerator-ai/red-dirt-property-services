@@ -21,6 +21,19 @@ function escapeHtml(value: string) {
     .replaceAll("'", "&#039;");
 }
 
+// Only accepted, persisted quotes may unlock the confirmation page.
+function acceptedQuote(notificationSent: boolean, message?: string) {
+  const response = NextResponse.json({ ok: true, accepted: true, notificationSent, message });
+  response.cookies.set("red_dirt_quote_receipt", "saved", {
+    path: "/quote-confirmation",
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    maxAge: 300,
+  });
+  return response;
+}
+
 export async function POST(request: Request) {
   try {
     const formData = await request.formData();
@@ -59,7 +72,7 @@ export async function POST(request: Request) {
       return NextResponse.json({message:"Your request could not be saved. Please call or text 870-828-2562."},{status:503});
     }
     if (!process.env.RESEND_API_KEY) {
-      return NextResponse.json({ok:true,accepted:true,notificationSent:false,message:"Your request was saved, but the email alert was unavailable. Please call or text for the quickest reply."});
+      return acceptedQuote(false, "Your request was saved, but the email alert was unavailable. Please call or text for the quickest reply.");
     }
 
     const safe = {
@@ -100,6 +113,7 @@ Details:
 ${details}
 `;
 
+    try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
@@ -119,10 +133,14 @@ ${details}
     if (!response.ok) {
       const errorText = await response.text();
       console.error("Resend quote form error:", errorText);
-      return NextResponse.json({ok:true,accepted:true,notificationSent:false,message:"Your request was saved, but the email alert could not send. Please call or text for the quickest reply."});
+      return acceptedQuote(false, "Your request was saved, but the email alert could not send. Please call or text for the quickest reply.");
     }
 
-    return NextResponse.json({ ok: true, accepted: true, notificationSent: true });
+    return acceptedQuote(true);
+    } catch (error) {
+      console.error("Red Dirt quote notification error:", error);
+      return acceptedQuote(false, "Your request was saved, but the email alert could not send. Please call or text for the quickest reply.");
+    }
   } catch (error) {
     console.error("Quote form error:", error);
     return NextResponse.json(
