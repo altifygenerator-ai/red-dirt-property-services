@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import Header from "@/components/Header";
+import CompletedProjectCards from "@/components/CompletedProjectCards";
 import HotSpringsProjectCard from "@/components/HotSpringsProjectCard";
 import QuoteForm from "@/components/QuoteForm";
 import Footer from "@/components/Footer";
@@ -204,6 +205,7 @@ export default function ServiceLandingPage({ page }: ServiceLandingPageProps) {
       </section>
 
       {["property-cleanup","junk-removal","tree-work","storm-cleanup","hot-springs-property-cleanup","hot-springs-junk-removal","hot-springs-tree-removal","hot-springs-storm-cleanup"].includes(page.slug) ? <HotSpringsProjectCard /> : null}
+      {["junk-removal","property-cleanup","hot-springs-junk-removal","hot-springs-property-cleanup","hot-springs-cleanouts"].includes(page.slug)?<CompletedProjectCards slugs={["hot-springs-junk-removal-cleanout"]}/>:null}
       <RelatedLinksSection links={page.related} />
 
       <Footer />

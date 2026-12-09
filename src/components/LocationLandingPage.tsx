@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import Header from "@/components/Header";
+import CompletedProjectCards from "@/components/CompletedProjectCards";
 import HotSpringsProjectCard from "@/components/HotSpringsProjectCard";
 import Footer from "@/components/Footer";
 import TrustStrip from "@/components/TrustStrip";
@@ -183,7 +184,8 @@ export default function LocationLandingPage({ page }: LocationLandingPageProps) 
         </div>
       </section>
 
-      {page.slug === "hot-springs-ar" ? <HotSpringsProjectCard /> : null}
+      {page.slug === "hot-springs-ar" ? <><HotSpringsProjectCard /><CompletedProjectCards slugs={["hot-springs-junk-removal-cleanout"]}/></> : null}
+      {page.slug === "glenwood-ar" ? <CompletedProjectCards slugs={["bonnerdale-18-acre-brush-hogging"]}/> : null}
       <RelatedLinksSection links={page.related} />
 
       <Footer />

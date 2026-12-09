@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Header from "@/components/Header";
+import CompletedProjectCards from "@/components/CompletedProjectCards";
 import HotSpringsProjectCard from "@/components/HotSpringsProjectCard";
 import Hero from "@/components/Hero";
 import TrustStrip from "@/components/TrustStrip";
@@ -77,6 +78,7 @@ export default function Home() {
       <BeforeAfterSection />
       <GalleryPreview />
       <HotSpringsProjectCard />
+      <CompletedProjectCards />
       <PricingNote />
       <HowItWorks />
       <WhoWeHelp />
