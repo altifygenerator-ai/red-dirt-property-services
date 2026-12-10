@@ -233,6 +233,7 @@ export const siteData = {
 };
 
 export const serviceNavLinks = [
+  {label: "Seasonal & Scheduled Work", href: "/#seasonal-services", description: "Leaf removal, driveway repair, drainage, fence lines, deliveries and recurring upkeep"},
   {
     label: "Bush Hogging",
     href: "/bush-hogging",
