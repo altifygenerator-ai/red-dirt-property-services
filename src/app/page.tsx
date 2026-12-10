@@ -5,6 +5,7 @@ import Hero from "@/components/Hero";
 import TrustStrip from "@/components/TrustStrip";
 import GoogleReviews from "@/components/GoogleReviews";
 import ServicesSection from "@/components/ServicesSection";
+import SeasonalServicesSection from "@/components/SeasonalServicesSection";
 import VideoProofSection from "@/components/VideoProofSection";
 import PricingNote from "@/components/PricingNote";
 import HowItWorks from "@/components/HowItWorks";
@@ -72,6 +73,7 @@ export default function Home() {
       <Hero />
       <TrustStrip />
       <GoogleReviews />
+      <SeasonalServicesSection />
       <ServicesSection />
       <VideoProofSection />
       <BeforeAfterSection />
