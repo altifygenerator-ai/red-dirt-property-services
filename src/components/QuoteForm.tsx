@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { siteData } from "@/data/site";
+import { seasonalServices } from "@/data/seasonalServices";
 import { readAttribution } from "@/components/LeadTracker";
 import { trackAdsConversion } from "@/lib/googleAds";
 
@@ -18,6 +19,7 @@ const serviceOptions = [
   "Gutter cleaning",
   "Exterior window cleaning",
   "Gutter + exterior window cleaning package",
+  ...seasonalServices.map(s => s.quoteService),
   "Not sure yet",
 ];
 
