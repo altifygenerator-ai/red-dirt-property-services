@@ -65,6 +65,9 @@ const page: ServicePageData = {
       href: "/glenwood-dirt-work",
       text: "Mini excavator and dirt work around Glenwood for driveways, drainage, roots, and rural property access."
     },
+    {label: "Gravel Driveway Repair", href: "/services/gravel-driveway-repair", text: "Potholes, ruts and gravel drive grading."},
+    {label: "Drainage & Culvert Cleaning", href: "/services/drainage-culvert-cleaning", text: "Maintenance of existing drainage ditches and accessible culverts."},
+    {label: "Material Delivery & Spreading", href: "/services/material-delivery-spreading", text: "Local gravel, mulch and topsoil delivery."},
     ...basePage.related,
   ],
 };
