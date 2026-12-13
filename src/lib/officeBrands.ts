@@ -47,4 +47,20 @@ export const LYN_SERVICE_CHECKLIST = [
   "Holiday & Special Occasion Cleaning",
   "Tobacco Residue & Stained-Wall Cleaning",
   "Post-Party Cleanup",
+  "Hazard Fee",
 ] as const;
+
+/** Editable starting rates, not a repricing rule for saved documents. */
+export const LYN_SERVICE_DEFAULT_PRICES: Record<(typeof LYN_SERVICE_CHECKLIST)[number], number | null> = {
+  "Standard Cleaning": 100,
+  "Deep Cleaning": 250,
+  "Airbnb & Rental Turnovers": 100,
+  "Move-In / Move-Out Cleaning": 300,
+  "Professional Building Cleaning": 100,
+  "Home Organization & Decluttering": 175,
+  "Senior Home Cleaning & Household Help": 100,
+  "Holiday & Special Occasion Cleaning": 175,
+  "Tobacco Residue & Stained-Wall Cleaning": 250,
+  "Post-Party Cleanup": null,
+  "Hazard Fee": 50,
+};
