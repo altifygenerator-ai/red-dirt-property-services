@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { RED_DIRT_ALLOWED_EMAIL, RED_DIRT_PUBLISHABLE_KEY, RED_DIRT_SUPABASE_URL } from "@/lib/redDirtCloud";
+import { officeRole, RED_DIRT_PUBLISHABLE_KEY, RED_DIRT_SUPABASE_URL } from "@/lib/redDirtCloud";
 import { OFFICE_BRANDS, businessOf, type OfficeBusiness } from "@/lib/officeBrands";
 
 export const runtime = "nodejs";
@@ -29,14 +29,14 @@ export async function POST(request: Request) {
     });
     if(!userResponse.ok) return NextResponse.json({message:"Session expired. Please sign in again."},{status:401});
     const user=await userResponse.json() as {email?:string;id?:string;email_confirmed_at?:string};
-    if(!user.id||user.email?.toLowerCase()!==RED_DIRT_ALLOWED_EMAIL||!user.email_confirmed_at) {
+    if(!user.id||!officeRole(user.email)||!user.email_confirmed_at) {
       return NextResponse.json({message:"Not authorized."},{status:403});
     }
     const body=await request.json().catch(()=>({})) as {id?:string};
     if(!body.id||!/^[0-9a-f]{8}-[0-9a-f-]{27,}$/.test(body.id)) {
       return NextResponse.json({message:"Invalid document ID."},{status:400});
     }
-    const url=RED_DIRT_SUPABASE_URL+"/rest/v1/red_dirt_office_documents?id=eq."+encodeURIComponent(body.id)+"&owner_id=eq."+encodeURIComponent(user.id)+"&select=id,document,emailed_at";
+    const url=RED_DIRT_SUPABASE_URL+"/rest/v1/red_dirt_office_documents?id=eq."+encodeURIComponent(body.id)+"&select=id,document,emailed_at";
     const read=await fetch(url,{headers:apiHeaders(token),cache:"no-store"});
     if(!read.ok) return NextResponse.json({message:"Could not retrieve document."},{status:502});
     const rows=await read.json() as {id:string;document:Invoice;emailed_at:string|null}[];
@@ -50,6 +50,7 @@ export async function POST(request: Request) {
     const isEstimate=d.kind==="estimate";
     const label=isReceipt?"Receipt":isEstimate?"Estimate":"Invoice";
     const selectedBusiness=businessOf(d);
+    if(officeRole(user.email)==="lyn"&&selectedBusiness!=="lyn_lilis")return NextResponse.json({message:"Document not found."},{status:404});
     const brand=OFFICE_BRANDS[selectedBusiness];
     const accent=selectedBusiness==="lyn_lilis"?"#b75b78":"#9f3a2a";
     const headerBackground=selectedBusiness==="lyn_lilis"?"#49283c":"#211d1b";

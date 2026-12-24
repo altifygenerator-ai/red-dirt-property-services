@@ -3,6 +3,8 @@
 export const RED_DIRT_SUPABASE_URL = "https://cuobtsfjppfvofqdihuo.supabase.co";
 export const RED_DIRT_PUBLISHABLE_KEY = "sb_publishable_Pp3JosDCCJBb6vucEnvDzQ_o-FS7GQz";
 export const RED_DIRT_ALLOWED_EMAIL = "reddirtpropertyservicesar@gmail.com";
+export const LYN_ALLOWED_EMAIL = "lynandlilistidyhouse@gmail.com";
+export function officeRole(email?: string): "owner"|"lyn" | null { const value=email?.toLowerCase(); return value===RED_DIRT_ALLOWED_EMAIL?"owner":value===LYN_ALLOWED_EMAIL?"lyn":null; }
 const SESSION_KEY = "red-dirt-office-supabase-auth-v1";
 
 export type OfficeIdentity = { id: string; email: string };
@@ -44,18 +46,18 @@ function saveSession(result: Record<string, unknown>) {
     user,
   } satisfies AuthSession));
 }
-export async function signInToOffice(password: string, captchaToken: string): Promise<void> {
+export async function signInToOffice(password: string, captchaToken: string, email = RED_DIRT_ALLOWED_EMAIL): Promise<void> {
   const response = await fetch(RED_DIRT_SUPABASE_URL + "/auth/v1/token?grant_type=password", {
     method: "POST", headers: authHeaders(),
-    body: JSON.stringify({ email: RED_DIRT_ALLOWED_EMAIL, password, gotrue_meta_security: {captcha_token:captchaToken} }),
+    body: JSON.stringify({ email, password, gotrue_meta_security: {captcha_token:captchaToken} }),
   });
   saveSession(await parse(response));
 }
-export async function signUpToOffice(password: string, captchaToken: string): Promise<boolean> {
+export async function signUpToOffice(password: string, captchaToken: string, email = RED_DIRT_ALLOWED_EMAIL): Promise<boolean> {
   const response = await fetch(RED_DIRT_SUPABASE_URL + "/auth/v1/signup", {
     method: "POST", headers: authHeaders(),
     body: JSON.stringify({
-      email: RED_DIRT_ALLOWED_EMAIL, password,
+      email, password,
       data: { office: "red-dirt" },
       gotrue_meta_security: { captcha_token: captchaToken },
       // May fall back to the Supabase project's existing default redirect until
@@ -92,7 +94,7 @@ export async function getOfficeIdentity(): Promise<OfficeIdentity | null> {
   if (!response.ok) return null;
   const user = await parse(response);
   const email = String(user.email || "").toLowerCase();
-  if (email !== RED_DIRT_ALLOWED_EMAIL || !user.email_confirmed_at || typeof user.id !== "string") {
+  if (!officeRole(email) || !user.email_confirmed_at || typeof user.id !== "string") {
     await signOutOfOffice();
     return null;
   }
@@ -108,13 +110,13 @@ export async function signOutOfOffice() {
   }
 }
 
-async function dataRequest(path: string, method = "GET", body?: unknown): Promise<unknown> {
+export async function dataRequest(path: string, method = "GET", body?: unknown, prefer?: string): Promise<unknown> {
   let token = await getAccessToken();
   const makeRequest = (bearer: string) => fetch(RED_DIRT_SUPABASE_URL + "/rest/v1/" + path, {
     method,
     headers: {
       ...authHeaders(bearer),
-      ...(method === "POST" ? { Prefer: "resolution=merge-duplicates,return=representation" } : {}),
+      ...(prefer ? {Prefer:prefer} : method === "POST" ? { Prefer: "resolution=merge-duplicates,return=representation" } : {}),
     },
     body: body === undefined ? undefined : JSON.stringify(body),
     cache: "no-store",
@@ -142,10 +144,13 @@ export async function loadCloudDocs<T>(): Promise<CloudDocRow<T>[]> {
   return await dataRequest("red_dirt_office_documents?select=id,owner_id,number,kind,document,emailed_at&order=updated_at.desc") as CloudDocRow<T>[];
 }
 export async function saveCloudDoc<T extends { id: string; number: string; kind: string; updatedAt: string }>(doc: T, ownerId: string) {
-  const result = await dataRequest("red_dirt_office_documents?on_conflict=id", "POST", [{
-    id: doc.id, owner_id: ownerId, number: doc.number, kind: doc.kind,
-    document: doc, updated_at: doc.updatedAt,
-  }]) as CloudDocRow<T>[];
+  // Shared Lyn documents retain the original creator. Never rewrite owner_id during edits.
+  const path="red_dirt_office_documents?id=eq."+encodeURIComponent(doc.id);
+  const existing=await dataRequest(path+"&select=id") as {id:string}[];
+  const fields={number:doc.number,kind:doc.kind,document:doc,updated_at:doc.updatedAt};
+  const result = (existing.length
+    ? await dataRequest(path,"PATCH",fields,"return=representation")
+    : await dataRequest("red_dirt_office_documents","POST",[{id:doc.id,owner_id:ownerId,...fields}],"return=representation")) as CloudDocRow<T>[];
   if (!Array.isArray(result) || !result.length) throw new Error("Saved document was not returned.");
   return result[0];
 }

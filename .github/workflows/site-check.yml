@@ -26,5 +26,9 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
+      - name: Office date and role tests
+        run: node --experimental-strip-types --test tests/office-calendar.test.mjs
+      - name: Isolated Office database permission test
+        run: node tests/office-calendar-rls.mjs
       - name: Build site
         run: npm run build

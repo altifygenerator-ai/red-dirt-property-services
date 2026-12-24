@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import OfficeApp from "./OfficeApp";
 import OfficeCaptcha from "./OfficeCaptcha";
-import { getOfficeIdentity, OfficeIdentity, RED_DIRT_ALLOWED_EMAIL, signInToOffice, signOutOfOffice, signUpToOffice } from "@/lib/redDirtCloud";
+import { getOfficeIdentity, OfficeIdentity, RED_DIRT_ALLOWED_EMAIL, LYN_ALLOWED_EMAIL, officeRole, signInToOffice, signOutOfOffice, signUpToOffice } from "@/lib/redDirtCloud";
 
 const KEY_STORAGE = "red-dirt-office-turnstile-site-key";
 const PROJECT_USERS = "https://supabase.com/dashboard/project/cuobtsfjppfvofqdihuo/auth/users";
@@ -11,6 +11,7 @@ const PROJECT_USERS = "https://supabase.com/dashboard/project/cuobtsfjppfvofqdih
 export default function OfficeGate() {
   const [checking,setChecking] = useState(true);
   const [user,setUser] = useState<OfficeIdentity|null>(null);
+  const [email,setEmail] = useState(RED_DIRT_ALLOWED_EMAIL);
   const [password,setPassword] = useState("");
   const [mode,setMode] = useState<"signin"|"signup">("signin");
   const [message,setMessage] = useState("");
@@ -54,11 +55,11 @@ export default function OfficeGate() {
     setWorking(true);setMessage("");
     try {
       if(mode==="signup") {
-        const hasSession=await signUpToOffice(password,captchaToken);
-        if(!hasSession) setMessage("Account request submitted. Check the Red Dirt email for a confirmation link. After confirming, return to this page and sign in.");
+        const hasSession=await signUpToOffice(password,captchaToken,email);
+        if(!hasSession) setMessage("Account request submitted. Check the selected business email for a confirmation link. After confirming, return to this page and sign in.");
         else setUser(await getOfficeIdentity());
       } else {
-        await signInToOffice(password,captchaToken);
+        await signInToOffice(password,captchaToken,email);
         const identity=await getOfficeIdentity();
         if(!identity) throw new Error("Sign-in was not authorized for Red Dirt Office.");
         setUser(identity);setPassword("");
@@ -73,13 +74,13 @@ export default function OfficeGate() {
     }
   }
   if(checking) return <div className="rd-office"><div className="rdo-loading">Checking secure Red Dirt Office login…</div></div>;
-  if(user) return <OfficeApp userId={user.id} onSignOut={async()=>{await signOutOfOffice();setUser(null);}}/>;
+  if(user) return <OfficeApp userId={user.id} role={officeRole(user.email)==="lyn"?"lyn":"owner"} onSignOut={async()=>{await signOutOfOffice();setUser(null);}}/>;
   return <div className="rd-office"><div className="rdo-auth-wrap">
     <div className="rdo-auth-brand"><img src="/images/logo2.png" alt="Red Dirt Property Services" width="80" height="80"/><h1>RED DIRT OFFICE</h1><p>Private estimates, invoices & receipts for both businesses</p></div>
     <form className="rdo-auth-card" onSubmit={submit}>
       <h2>{mode==="signin"?"Welcome back":"Set up your office login"}</h2>
-      <p>Use your existing Red Dirt Office login. Once signed in, switch between Red Dirt and Lyn & Lili’s for separate customer records.</p>
-      <label className="rdo-field"><span>Authorized email</span><input value={RED_DIRT_ALLOWED_EMAIL} type="email" disabled /></label>
+      <p>Choose your business account. Red Dirt can manage both businesses; Lyn & Lili’s can manage their records and the shared schedule.</p>
+      <label className="rdo-field"><span>Office account</span><select value={email} onChange={e=>{setEmail(e.target.value);setPassword("");setMessage("");setCaptchaToken("");setChallenge(c=>c+1);}}><option value={RED_DIRT_ALLOWED_EMAIL}>Red Dirt</option><option value={LYN_ALLOWED_EMAIL}>Lyn &amp; Lili’s</option></select><small>{email}</small></label>
       <label className="rdo-field"><span>Password</span><input type="password" autoComplete={mode==="signup"?"new-password":"current-password"} value={password} onChange={e=>setPassword(e.target.value)} required minLength={8}/></label>
       {siteKey?<OfficeCaptcha key={siteKey+"-"+challenge} siteKey={siteKey} onToken={setCaptchaToken} onError={setMessage}/>:<div className="rdo-auth-warning"><strong>Security check needs setup.</strong><p>This site shares Supabase's CAPTCHA protection with Find A Place Booking. Add the existing CAPTCHA public site key; do not turn off protection.</p></div>}
       <button className="rdo-btn rdo-btn-primary" disabled={working||!captchaToken} type="submit">{working?"Please wait…":mode==="signup"?"Create office login":"Sign in"}</button>
