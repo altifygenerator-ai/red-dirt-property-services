@@ -6,6 +6,9 @@ import OfficeCaptcha from "./OfficeCaptcha";
 import { getOfficeIdentity, OfficeIdentity, RED_DIRT_ALLOWED_EMAIL, LYN_ALLOWED_EMAIL, officeRole, signInToOffice, signOutOfOffice, signUpToOffice } from "@/lib/redDirtCloud";
 
 const KEY_STORAGE = "red-dirt-office-turnstile-site-key";
+// Public widget key from the shared booking Auth login; verified on this production hostname.
+// An explicitly configured Vercel environment value takes precedence if the widget is rotated.
+const DEFAULT_OFFICE_SITE_KEY = "0x4AAAAAAE_oJohtYhCNdw0s";
 const PROJECT_USERS = "https://supabase.com/dashboard/project/cuobtsfjppfvofqdihuo/auth/users";
 
 export default function OfficeGate() {
@@ -16,7 +19,7 @@ export default function OfficeGate() {
   const [mode,setMode] = useState<"signin"|"signup">("signin");
   const [message,setMessage] = useState("");
   const [working,setWorking] = useState(false);
-  const [siteKey,setSiteKey] = useState(process.env.NEXT_PUBLIC_RED_DIRT_TURNSTILE_SITE_KEY||"");
+  const [siteKey,setSiteKey] = useState(process.env.NEXT_PUBLIC_RED_DIRT_TURNSTILE_SITE_KEY||DEFAULT_OFFICE_SITE_KEY);
   const [siteKeyDraft,setSiteKeyDraft] = useState("");
   const [showSetup,setShowSetup] = useState(false);
   const [captchaToken,setCaptchaToken] = useState("");
