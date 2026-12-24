@@ -3,6 +3,8 @@
 import { ChangeEvent, useEffect, useMemo, useState } from "react";
 import { deleteCloudDoc, loadCloudDocs, saveCloudDoc, sendOfficeDocument } from "@/lib/redDirtCloud";
 import LeadInbox from "./LeadInbox";
+import OfficeCalendar from "./OfficeCalendar";
+import type {JobPrefill} from "@/lib/officeCalendar";
 import LynEstimateServices from "./LynEstimateServices";
 import { OFFICE_BRANDS, LYN_SERVICE_CHECKLIST, businessOf, type OfficeBusiness } from "@/lib/officeBrands";
 
@@ -20,7 +22,7 @@ type Document = {
   receiptDate?: string; receiptMethod?: string; receiptReference?: string; receiptBalance?: number;
   updatedAt: string;
 };
-type View = "dashboard" | "documents" | "editor" | "leads";
+type View = "dashboard" | "documents" | "editor" | "leads" | "calendar";
 const STORE = "red-dirt-office-v1";
 const largestNumber = (documents: Document[]) => documents.reduce((highest,doc)=>Math.max(highest,Number(doc.number.match(/\d+$/)?.[0]||0)),0);
 const currency = (amount: number) => new Intl.NumberFormat("en-US", {style:"currency",currency:"USD"}).format(amount || 0);
@@ -85,12 +87,12 @@ function normalizeDocs(input: unknown): Document[] {
   });
 }
 
-export default function OfficeApp({userId,onSignOut}:{userId:string;onSignOut:()=>Promise<void>}) {
+export default function OfficeApp({userId,role,onSignOut}:{userId:string;role:"owner"|"lyn";onSignOut:()=>Promise<void>}) {
   const [docs,setDocs] = useState<Document[]>([]);
   const [ready,setReady] = useState(false);
   const [lastNumber,setLastNumber] = useState(0);
-  const [view,setView] = useState<View>("dashboard");
-  const [business,setBusiness] = useState<OfficeBusiness>("red_dirt");
+  const [view,setView] = useState<View>("calendar");
+  const [business,setBusiness] = useState<OfficeBusiness>(role==="lyn"?"lyn_lilis":"red_dirt");
   const [editor,setEditor] = useState<Document|null>(null);
   const [printDoc,setPrintDoc] = useState<Document|null>(null);
   const [query,setQuery] = useState("");
@@ -101,12 +103,14 @@ export default function OfficeApp({userId,onSignOut}:{userId:string;onSignOut:()
   const [storageError,setStorageError] = useState("");
   const [legacyDocs,setLegacyDocs] = useState<Document[]>([]);
   const [busy,setBusy] = useState(false);
+  const [scheduleSeed,setScheduleSeed]=useState<JobPrefill|null>(null);
+  const [scheduleKey,setScheduleKey]=useState(0);
 
   useEffect(()=>{
     let mounted=true;
     async function load() {
       try {
-        const saved=localStorage.getItem(STORE);
+        const saved=role==="owner"?localStorage.getItem(STORE):null;
         if(saved) {
           const parsed=JSON.parse(saved) as {documents?:unknown;lastNumber?:number};
           const existing=normalizeDocs(parsed.documents||[]);
@@ -126,7 +130,7 @@ export default function OfficeApp({userId,onSignOut}:{userId:string;onSignOut:()
     void load();
     if("serviceWorker" in navigator) navigator.serviceWorker.register("/office-sw.js",{scope:"/office"}).catch(()=>{});
     return ()=>{mounted=false;};
-  },[userId]);
+  },[userId,role]);
 
   async function refreshDocuments() {
     const rows=await loadCloudDocs<Document>();
@@ -161,12 +165,13 @@ export default function OfficeApp({userId,onSignOut}:{userId:string;onSignOut:()
   const paid=businessDocs.reduce((sum,d)=>sum+(d.kind==="invoice"?totals(d).paid:d.kind==="receipt"&&!d.sourceInvoice?totals(d).total:0),0);
 
   function switchBusiness(next:OfficeBusiness) {
-    if(next===business)return;
+    if(next===business||(role==="lyn"&&next!=="lyn_lilis"))return;
     if(editor&&!window.confirm("Switch businesses? Any unsaved changes in the editor will be lost."))return;
-    setBusiness(next);setEditor(null);setPrintDoc(null);setView("dashboard");setFilter("all");setQuery("");setAlert("");
+    setBusiness(next);setEditor(null);setPrintDoc(null);setScheduleSeed(null);setView("calendar");setFilter("all");setQuery("");setAlert("");
   }
   function openNew(kind: Kind) {setEditor(blank(kind,business));setView("editor");setAlert("");}
-  function openEdit(d: Document) {setBusiness(businessOf(d));setEditor(JSON.parse(JSON.stringify(d)) as Document);setView("editor");setAlert("");}
+  function openEdit(d: Document) {if(role==="lyn"&&businessOf(d)!=="lyn_lilis")return;setBusiness(businessOf(d));setEditor(JSON.parse(JSON.stringify(d)) as Document);setView("editor");setAlert("");}
+  function scheduleJob(seed:JobPrefill|null=null){setEditor(null);setScheduleSeed(seed);setScheduleKey(k=>k+1);setView("calendar");setAlert("");}
   function update<K extends keyof Document>(key:K,value:Document[K]) {setEditor(prev=>prev?{...prev,[key]:value}:null);}
   async function saveDocument(sendAfterSave=false) {
     if(!editor||busy)return;
@@ -265,6 +270,7 @@ export default function OfficeApp({userId,onSignOut}:{userId:string;onSignOut:()
       if(f.size>8_000_000)throw new Error("Backup is too large.");
       const parsed=JSON.parse(await f.text()) as {documents?:unknown;lastNumber?:number};
       const incoming=normalizeDocs(parsed.documents);
+      if(role==="lyn"&&incoming.some(d=>businessOf(d)!=="lyn_lilis"))throw new Error("This login can only import Lyn & Lili’s documents.");
       if(!window.confirm("Merge "+incoming.length+" documents from this backup into your Supabase account? Matching records will be updated."))return;
       setBusy(true);
       for(const d of incoming)await saveCloudDoc(d,userId);
@@ -288,27 +294,28 @@ export default function OfficeApp({userId,onSignOut}:{userId:string;onSignOut:()
 
   const printBrand=OFFICE_BRANDS[printDoc?businessOf(printDoc):business];
   if(!ready) return <div className="rd-office"><div className="rdo-loading">Opening your office…</div></div>;
-  return <div className="rd-office">
+  return <div className={"rd-office"+(view==="calendar"?" rdo-schedule-view":"")}>
     <div className="rdo-top"><div className="rdo-top-inner">
       <a href="/" className="rdo-brand" aria-label="Return to Red Dirt website"><img src="/images/logo2.png" alt="" width="44" height="44"/><span>RED DIRT <small>OFFICE</small></span></a>
-      <span className="rdo-top-sub">ESTIMATES · INVOICES · RECEIPTS</span>
+      <span className="rdo-top-sub">SCHEDULE · ESTIMATES · INVOICES · RECEIPTS</span>
       <button className="rdo-site rdo-signout" onClick={()=>void onSignOut()}>Sign out</button>
     </div></div>
     <main className="rdo-wrap">
       <div className="rdo-business-switch" aria-label="Choose business">
         <div><span className="rdo-switch-kicker">Working in</span><strong>{brand.name}</strong></div>
-        <div className="rdo-business-buttons">
+        {role==="owner"&&<div className="rdo-business-buttons">
           <button type="button" className={business==="red_dirt"?"active":""} aria-pressed={business==="red_dirt"} onClick={()=>switchBusiness("red_dirt")}>Red Dirt</button>
           <button type="button" className={business==="lyn_lilis"?"active":""} aria-pressed={business==="lyn_lilis"} onClick={()=>switchBusiness("lyn_lilis")}>Lyn & Lili's</button>
-        </div>
+        </div>}
       </div>
-      <div className="rdo-heading"><div><p className="rdo-kicker">{brand.name}</p><h1>{view==="editor"?(editor?.number||("New "+editor?.kind)) : view==="documents"?"Documents":view==="leads"?"Inquiries":"Your office"}</h1><p className="rdo-sub">{business==="lyn_lilis"?"Service-checklist estimates and invoices, receipts and payments for Lyn & Lili's.":"Estimates, invoices, receipts and payment tracking for Red Dirt."}</p></div><div className="rdo-quick"><button className="rdo-btn rdo-btn-outline" onClick={()=>openNew("estimate")}>+ Estimate</button><button className="rdo-btn rdo-btn-outline" onClick={()=>openNew("invoice")}>+ Invoice</button><button className="rdo-btn rdo-btn-primary" onClick={()=>openNew("receipt")}>+ Receipt</button></div></div>
-      <div className="rdo-device-note"><strong>Secure cloud storage active.</strong> Documents now sync through Supabase when you're signed in. You can use the same login on your phone and computer.</div>
+      <div className="rdo-heading"><div><p className="rdo-kicker">{brand.name}</p><h1>{view==="editor"?(editor?.number||("New "+editor?.kind)) : view==="documents"?"Documents":view==="leads"?"Inquiries":view==="calendar"?"Schedule":"Your office"}</h1><p className="rdo-sub">{business==="lyn_lilis"?"Schedule appointments, estimates, invoices and payments for Lyn & Lili's.":"Schedule jobs, estimates, invoices and payment tracking for Red Dirt."}</p></div><div className="rdo-quick"><button className="rdo-btn rdo-btn-primary" onClick={()=>scheduleJob({business_key:business})}>+ Job</button><button className="rdo-btn rdo-btn-outline" onClick={()=>openNew("estimate")}>+ Estimate</button><button className="rdo-btn rdo-btn-outline" onClick={()=>openNew("invoice")}>+ Invoice</button><button className="rdo-btn rdo-btn-primary" onClick={()=>openNew("receipt")}>+ Receipt</button></div></div>
+      <div className="rdo-device-note rdo-cloud-note"><strong>Secure cloud storage active.</strong> Your schedule and documents sync securely when you’re signed in. You can use the same login on your phone and computer.</div>
       {business==="red_dirt"&&legacyDocs.some(d=>!docs.some(c=>c.id===d.id))?<div className="rdo-device-note"><strong>Older Red Dirt documents found on this device.</strong> Import your existing estimates, invoices and receipts into Supabase. <button className="rdo-btn rdo-btn-primary" disabled={busy} onClick={()=>void migrateLegacy()}>Import old documents</button></div>:null}
       {storageError?<div className="rdo-error" role="alert">{storageError}</div>:null}
       {alert?<div className="rdo-notice" role="status">{alert}<button aria-label="Dismiss" onClick={()=>setAlert("")}>×</button></div>:null}
-      <nav className="rdo-nav" aria-label="Office navigation"><button className={view==="dashboard"?"active":""} onClick={()=>{setView("dashboard");setEditor(null);}}>Overview</button><button className={view==="documents"?"active":""} onClick={()=>{setView("documents");setEditor(null);}}>All documents</button><button className={view==="editor"?"active":""} onClick={()=>{if(!editor)setEditor(blank("estimate",business));setView("editor");}}>Editor</button><button className={view==="leads"?"active":""} onClick={()=>{setEditor(null);setView("leads");}}>Leads</button></nav>
-      {view==="leads"&&<LeadInbox key={business} business={business} />}
+      <nav className="rdo-nav" aria-label="Office navigation"><button className={view==="calendar"?"active":""} onClick={()=>scheduleJob()}>Schedule</button><button className={view==="dashboard"?"active":""} onClick={()=>{setView("dashboard");setEditor(null);}}>Overview</button><button className={view==="documents"?"active":""} onClick={()=>{setView("documents");setEditor(null);}}>All documents</button><button className={view==="editor"?"active":""} onClick={()=>{if(!editor)setEditor(blank("estimate",business));setView("editor");}}>Editor</button><button className={view==="leads"?"active":""} onClick={()=>{setEditor(null);setView("leads");}}>Leads</button></nav>
+      {view==="calendar"&&<OfficeCalendar key={scheduleKey+"-"+business} role={role} userId={userId} business={business} prefill={scheduleSeed} onDocument={id=>{const d=docs.find(x=>x.id===id);if(d)openEdit(d);else setAlert("Linked document is unavailable.");}}/>}
+      {view==="leads"&&<LeadInbox key={business} business={business} onSchedule={scheduleJob}/>}
       {view==="dashboard"&&<><section className="rdo-stats"><div className="rdo-stat"><span>Open estimates</span><strong>{estimates.length}</strong><small>Draft or waiting on a decision</small></div><div className="rdo-stat"><span>Unpaid invoices</span><strong>{invoices.length}</strong><small>{currency(outstanding)} outstanding</small></div><div className="rdo-stat"><span>Payments recorded</span><strong>{currency(paid)}</strong><small>Across saved invoices</small></div></section><div className="rdo-panel"><div className="rdo-panel-head"><h2>Recent work</h2><button className="rdo-text-btn" onClick={()=>setView("documents")}>See all →</button></div>{sorted.length?sorted.slice(0,6).map(d=>renderRow(d)):<div className="rdo-empty"><h3>Ready for your first estimate?</h3><p>Create a quote, add line items, then print or save a professional PDF for the customer.</p><button className="rdo-btn rdo-btn-primary" onClick={()=>openNew("estimate")}>Create estimate</button></div>}</div></>}
       {view==="documents"&&<section className="rdo-panel"><div className="rdo-panel-head"><h2>Estimates, invoices & receipts</h2><span>{shown.length} found</span></div><div className="rdo-filters"><input type="search" aria-label="Search documents" placeholder="Search customer, job, or number…" value={query} onChange={e=>setQuery(e.target.value)}/><select aria-label="Filter document type" value={filter} onChange={e=>setFilter(e.target.value as typeof filter)}><option value="all">All documents</option><option value="estimate">Estimates</option><option value="invoice">Invoices</option><option value="receipt">Receipts</option></select></div>{shown.length?shown.map(d=>renderRow(d)):<div className="rdo-empty"><p>No documents match yet.</p></div>}</section>}
       {view==="editor"&&editor&&<section className="rdo-editor"><div className="rdo-panel-head"><h2>{editor.number||"New "+editor.kind}</h2><button className="rdo-text-btn" onClick={()=>{setEditor(null);setView("documents");}}>Cancel</button></div><div className="rdo-form-grid">
@@ -345,7 +352,7 @@ export default function OfficeApp({userId,onSignOut}:{userId:string;onSignOut:()
     return <article key={d.id} className="rdo-doc">
       <div className="rdo-doc-main"><div className="rdo-doc-top"><strong>{d.title||"Untitled job"}</strong><span className={"rdo-pill rdo-"+d.status}>{d.status}</span><span className="rdo-kind">{d.kind}</span></div><div className="rdo-doc-meta">{d.customer} · {d.number} · {d.issueDate}{d.poNumber?" · PO "+d.poNumber:""}{d.sourceInvoice?" · Invoice "+d.sourceInvoice:""}</div><div className="rdo-doc-value">{currency(t.total)}{d.kind==="invoice"&&t.balance>0.009?<span> · {currency(t.balance)} due</span>:null}</div></div>
       <div className="rdo-doc-actions">
-        <button onClick={()=>openEdit(d)}>Edit</button><button onClick={()=>print(d)}>Print / PDF</button>
+        <button onClick={()=>openEdit(d)}>Edit</button>{d.kind!=="receipt"&&<button onClick={()=>scheduleJob({business_key:businessOf(d),title:d.title,customer:d.customer,phone:d.phone,email:d.email,job_address:d.jobAddress||d.address,quote_amount:t.total,document_id:d.id})}>Schedule job</button>}<button onClick={()=>print(d)}>Print / PDF</button>
         {<button disabled={busy||!d.email} onClick={()=>void emailOfficeDocument(d)}>Email {d.kind}</button>}{d.kind==="estimate"?<button onClick={()=>emailSummary(d)}>Email text</button>:null}
         <button onClick={()=>void copySummary(d)}>Copy text</button>
         {d.kind==="estimate"&&<><button onClick={()=>convert(d)}>Make invoice</button>{d.status!=="approved"&&<button onClick={()=>void changeStatus(d,"approved")}>Mark approved</button>}{d.status==="draft"&&<button onClick={()=>void changeStatus(d,"sent")}>Mark sent</button>}</>}

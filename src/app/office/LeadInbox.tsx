@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getAccessToken, RED_DIRT_PUBLISHABLE_KEY, RED_DIRT_SUPABASE_URL } from "@/lib/redDirtCloud";
 
+import type {JobPrefill} from "@/lib/officeCalendar";
+
 type Business = "red_dirt" | "lyn_lilis";
 type Status = "new" | "contacted" | "quoted" | "booked" | "closed";
 type Lead = {
@@ -30,7 +32,7 @@ async function request<T>(path:string,options?:RequestInit):Promise<T> {
  if(response.status===204)return null as T;
  return response.json() as Promise<T>;
 }
-export default function LeadInbox({business}:{business:Business}) {
+export default function LeadInbox({business,onSchedule}:{business:Business;onSchedule:(seed:JobPrefill)=>void}) {
  const [leads,setLeads]=useState<Lead[]>([]);
  const [events,setEvents]=useState<Event[]>([]);
 
@@ -84,7 +86,7 @@ export default function LeadInbox({business}:{business:Business}) {
   <p className="rdo-lead-hint">*Click counts are from the most recent 1,000 recorded interactions, not verified calls or texts. Sources marked “AI search” are based on detectable referrals, not guaranteed AI citations.</p>
   {loading?<div className="rdo-loading">Loading secure lead records…</div>:visible.length===0?<div className="rdo-empty"><h3>No matching inquiries yet</h3><p>New website quote requests will appear here after the updated sites are deployed.</p></div>:visible.map(lead=><article className="rdo-lead-card" key={lead.id}>
    <div className="rdo-lead-head"><div><strong>{lead.name}</strong><span className="rdo-kind">{names[lead.business_key]}</span><small>{format(lead.created_at)}</small></div><label className="rdo-field"><span>Status</span><select disabled={saving===lead.id} value={lead.status} onChange={e=>void patch(lead,{status:e.target.value as Status})}>{statuses.map(s=><option key={s} value={s}>{s[0].toUpperCase()+s.slice(1)}</option>)}</select></label></div>
-   <p><strong>Job:</strong> {lead.service} · {lead.location||"Location not supplied"}</p>
+   <p><strong>Job:</strong> {lead.service} · {lead.location||"Location not supplied"}</p><button type="button" className="rdo-btn rdo-btn-outline" onClick={()=>onSchedule({business_key:lead.business_key,title:lead.service||"Customer inquiry",customer:lead.name,email:lead.email,phone:lead.phone,job_address:lead.location,notes:lead.details,lead_id:lead.id,quote_amount:finance[lead.id]?.quote?Number(finance[lead.id].quote):null})}>Schedule this lead</button>
    {lead.details?<p className="rdo-lead-details">{lead.details}</p>:null}
    <div className="rdo-lead-contact"><a href={"tel:"+lead.phone}>Call {lead.phone}</a>{lead.phone?<a href={"sms:"+lead.phone}>Text customer</a>:null}{lead.email?<a href={"mailto:"+lead.email}>Email customer</a>:null}</div>
    <p className="rdo-lead-source"><strong>Source:</strong> {channelLabel(lead)}{lead.utm_source?" · "+lead.utm_source:""}{lead.utm_campaign?" · "+lead.utm_campaign:""}</p>
