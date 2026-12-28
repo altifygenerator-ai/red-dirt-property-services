@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {centralToday,calendarDays,blankJob,jobError,overlaps,formatTime,onDay} from '../src/lib/officeCalendar.ts';
 import {officeRole} from '../src/lib/redDirtCloud.ts';
+import {receiptPaymentError} from '../src/lib/officeReceipt.ts';
 const date='2026-12-24';
 const job=(patch={})=>({id:'job-1',...blankJob('red_dirt',date),title:'Example job',...patch});
 test('Central calendar survives UTC day rollover and DST',()=>{
@@ -35,4 +36,15 @@ test('Only the two approved Office identities map to a role',()=>{
  assert.equal(officeRole('reddirtpropertyservicesar@gmail.com'),'owner');
  assert.equal(officeRole('lynandlilistidyhouse@gmail.com'),'lyn');
  assert.equal(officeRole('arbitrary@example.com'),null);assert.equal(officeRole(),null);
+});
+
+test('receipt with unknown payment method can be edited and saved without guessing, but email requires it',()=>{
+ assert.equal(receiptPaymentError(date,'',200,false),'');
+ assert.equal(receiptPaymentError(date,undefined,200,false),'');
+ assert.ok(receiptPaymentError(date,'',200,true));
+ assert.equal(receiptPaymentError(date,'Cash',200,true),'');
+ assert.equal(receiptPaymentError(date,'Check',200,false),'');
+ assert.ok(receiptPaymentError('',undefined,200,false));
+ assert.ok(receiptPaymentError(date,'Cash',0,false));
+ assert.ok(receiptPaymentError(date,'Cash',NaN,false));
 });

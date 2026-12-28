@@ -6,6 +6,7 @@ import LeadInbox from "./LeadInbox";
 import OfficeCalendar from "./OfficeCalendar";
 import type {JobPrefill} from "@/lib/officeCalendar";
 import LynEstimateServices from "./LynEstimateServices";
+import { receiptPaymentError } from "@/lib/officeReceipt";
 import { OFFICE_BRANDS, LYN_SERVICE_CHECKLIST, businessOf, type OfficeBusiness } from "@/lib/officeBrands";
 
 type Kind = "estimate" | "invoice" | "receipt";
@@ -53,7 +54,7 @@ function blank(kind: Kind, businessKey: OfficeBusiness = "red_dirt"): Document {
       :kind==="receipt"?"Payment received. Thank you for your business."
       :(businessKey==="lyn_lilis"?"Payment is due at completion unless agreed otherwise.":"Payment is due by the date shown. Please reference the invoice number with your payment."),
     lines:businessKey==="lyn_lilis"&&(kind==="estimate"||kind==="invoice")?[]:[{id:uuid(),description:"",quantity:1,price:0}],taxRate:0,payments:[],
-    ...(kind==="receipt"?{receiptDate:today(),receiptMethod:"Cash",receiptReference:""}:{}),updatedAt:new Date().toISOString()
+    ...(kind==="receipt"?{receiptDate:today(),receiptMethod:"",receiptReference:""}:{}),updatedAt:new Date().toISOString()
   };
 }
 function summary(d: Document): string {
@@ -181,11 +182,9 @@ export default function OfficeApp({userId,role,onSignOut}:{userId:string;role:"o
     if(sendAfterSave && (!editor.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(editor.email.trim()))) {
       setAlert("Add a valid customer email before emailing this document.");return;
     }
-    if(editor.kind==="receipt"&&(!editor.receiptDate||!editor.receiptMethod?.trim())) {
-      setAlert("Choose the payment date and payment method for the receipt.");return;
-    }
-    if(editor.kind==="receipt"&&totals(editor).total<=0) {
-      setAlert("A receipt needs a payment amount greater than $0.");return;
+    if(editor.kind==="receipt") {
+      const paymentError=receiptPaymentError(editor.receiptDate,editor.receiptMethod,totals(editor).total,sendAfterSave);
+      if(paymentError) {setAlert(paymentError);return;}
     }
     if((editor.kind==="estimate"||editor.kind==="invoice")&&businessOf(editor)==="lyn_lilis"&&editor.lines.some(line=>LYN_SERVICE_CHECKLIST.some(name=>name===line.description)&&(!(Number(line.price)>0)||!(Number(line.quantity)>0)))) {
       setAlert("Enter a price and quantity greater than zero for every selected cleaning service.");return;
@@ -332,8 +331,9 @@ export default function OfficeApp({userId,role,onSignOut}:{userId:string;role:"o
         {editor.sourceInvoice?<p className="rdo-device-note"><strong>Linked invoice: {editor.sourceInvoice}.</strong> This receipt covers the recorded payment, not necessarily the full invoice balance.</p>:null}
         <div className="rdo-form-grid">
           {input("receiptDate","Payment received on *",{type:"date",required:true})}
-          <label className="rdo-field"><span>Payment method *</span><select value={editor.receiptMethod||"Cash"} onChange={e=>update("receiptMethod",e.target.value)}>
-            <option>Cash</option><option>Check</option><option>Card</option><option>Bank transfer</option><option>Other</option>
+          <label className="rdo-field"><span>Payment method (required to email)</span><select value={editor.receiptMethod||""} onChange={e=>update("receiptMethod",e.target.value)}>
+            <option value="">Not specified</option><option>Cash</option><option>Check</option><option>Card</option><option>Bank transfer</option><option>Other</option>
+            {editor.receiptMethod&&!["Cash","Check","Card","Bank transfer","Other"].includes(editor.receiptMethod)?<option value={editor.receiptMethod}>{editor.receiptMethod}</option>:null}
           </select></label>
           {input("receiptReference","Check / transaction reference",{placeholder:"Optional check number or reference"})}
         </div>
