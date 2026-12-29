@@ -35,7 +35,7 @@ export default function GoogleReviews() {
         </FadeIn>
       </div>
 
-      <div className="rd-review-marquee" aria-label="Scrolling customer reviews">
+      <div className="rd-review-marquee" tabIndex={0} role="region" aria-label="Customer reviews">
         <div className="rd-review-track">
           {reviews.map((review) => (
             <article className="rd-review-card" key={review.name}>

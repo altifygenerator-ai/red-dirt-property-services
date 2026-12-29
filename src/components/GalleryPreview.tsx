@@ -9,6 +9,16 @@ type Filter = "All Work" | Category;
 type GalleryImage = { src: string; alt: string; label: string; category: Category };
 
 const galleryImages: GalleryImage[] = [
+  { src: "/images/recent/hero-branded-truck-wide.webp", alt: "Red Dirt branded work truck and loaded trailer at a cleanup site", label: "Red Dirt on the Job", category: "Junk Hauling" },
+  { src: "/images/recent/furniture-mattress-haul.webp", alt: "Trailer loaded with mattresses and furniture beside the Red Dirt truck", label: "Furniture and Mattress Haul-Off", category: "Junk Hauling" },
+  { src: "/images/recent/cabin-porch-hauling.webp", alt: "Trailer with wood and other debris beside a small home", label: "Porch and Yard Debris", category: "Junk Hauling" },
+  { src: "/images/recent/mixed-debris-carport-haul.webp", alt: "Loaded dump trailer with wood, chairs and mixed items near a carport", label: "Mixed Debris Loaded", category: "Junk Hauling" },
+  { src: "/images/recent/shelving-bedframe-haul.webp", alt: "Shelving and a metal bed frame loaded on the hauling trailer", label: "Shelving and Furniture Haul", category: "Junk Hauling" },
+  { src: "/images/recent/boxes-household-cleanout.webp", alt: "Hauling trailer carrying boxes and household items", label: "Household Cleanout Load", category: "Junk Hauling" },
+  { src: "/images/recent/hero-branded-truck-portrait.webp", alt: "Red Dirt truck with a loaded trailer at a residential cleanup site", label: "Our Truck at a Cleanup", category: "Junk Hauling" },
+  { src: "/images/recent/truck-trailer-at-cabin.webp", alt: "Red Dirt work truck and trailer parked in the driveway at a small home", label: "Truck and Trailer at the Job", category: "Junk Hauling" },
+  { src: "/images/recent/gravel-access-roadside.webp", alt: "Crushed gravel at a rural driveway entrance beside the road", label: "Gravel Access Area", category: "Dirt Work" },
+  { src: "/images/recent/roadside-brush-edge.webp", alt: "Cut brush and vegetation along a rural roadside edge", label: "Roadside Brush Edge", category: "Property Cleanup" },
   { src: "/images/real-work/tree-cut-logs-loaded.webp", alt: "Freshly cut logs loaded on the work trailer after a tree cleanup job", label: "Logs Loaded For Hauling", category: "Tree Work" },
   { src: "/images/real-work/tree-limb-cutting-work.webp", alt: "Tree limbs being cut and cleared at an Arkansas property", label: "Limb Cleanup In Progress", category: "Tree Work" },
   { src: "/images/real-work/tree-debris-flatbed-loaded.webp", alt: "Work trailer loaded with branches and wood from tree cleanup", label: "Tree Debris On Trailer", category: "Tree Work" },
