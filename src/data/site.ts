@@ -201,6 +201,35 @@ export const siteData = {
     },
   ],
 
+  // Verbatim public Facebook recommendations confirmed by the business owner.
+  facebookReviews: [
+      {
+          "name": "Inge Rogers",
+          "source": "Facebook recommendation",
+          "text": "Today, I needed help, I was in a dilemma and I didn’t how to find someone and I found Jake on Marketplace Facebook, he did not disappoint, he showed up within 2 hours to help me. Got the job done and I want to say that I will be calling on him for future help, he was respectful and courteous. Thank you Mr Jake"
+      },
+      {
+          "name": "Sabrina Morse",
+          "source": "Facebook recommendation",
+          "text": "Good communication. Always shows up when he says he'll be there. Great work!"
+      },
+      {
+          "name": "Donna Clopton",
+          "source": "Facebook recommendation",
+          "text": "Jake did a great job taking out some trees for me. He was very responsive to my questions, showed up on time and cleaned up all the debris. I will definitely use him again and highly recommend him."
+      },
+      {
+          "name": "Darlene Marie Wing",
+          "source": "Facebook recommendation",
+          "text": "very friendly and easy to work with they get things done quickly and efficiently I would definitely would recommend them Casey is a great guys"
+      },
+      {
+          "name": "Katii Marrow",
+          "source": "Facebook recommendation",
+          "text": "They do Great work and honest man and they come when they say there going to come and on time. They do great work I'm very happy with my yard now."
+      }
+  ],
+
   faqs: [
     {
       question: "Are you licensed and insured?",
