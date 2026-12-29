@@ -822,3 +822,34 @@ h4 {
   .rd-light-page:not(.rd-project-light)>section:first-of-type{min-height:60vh}
   .rd-light-page .rd-review-marquee{width:calc(100% - 24px)}
 }
+
+/* Public-facing typography: classic, readable sans-serif; retain the condensed display headings and Office styling. */
+:is(.rd-light-home, .rd-light-page, main:has(> header)) {
+  --font-body: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  font-family: var(--font-body);
+}
+.rd-fresh-hero-description { font-size: 1.055rem; line-height: 1.65; }
+.rd-home-quote-copy p:not(.eyebrow) { line-height: 1.65; }
+.rd-review-marquee {
+  width: min(1120px, calc(100% - 32px));
+  margin-inline: auto;
+  overflow-x: auto;
+  mask-image: none;
+  scroll-snap-type: x proximity;
+  padding-bottom: 14px;
+}
+.rd-review-track { animation: none; transform: none; will-change: auto; padding: 0; }
+.rd-review-card { scroll-snap-align: start; }
+.rd-review-source-link {
+  display: inline-block;
+  margin-top: .75rem;
+  font-size: .88rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rd-home-light .rd-review-source-link, .rd-light-page .rd-review-source-link { color: #8f3224; }
+.rd-review-rating-only { font-style: italic; }
+@media (max-width: 640px) {
+  .rd-fresh-hero-description { font-size: 1rem; line-height: 1.6; }
+}
