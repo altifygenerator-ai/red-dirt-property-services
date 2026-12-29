@@ -103,7 +103,7 @@ export default function GalleryPreview() {
   return (
     <section id="gallery" className="section bg-[#f4f1ec] text-[#171717]">
       <div className="container">
-        <FadeIn className="mx-auto max-w-3xl text-center">
+        <FadeIn className="rd-gallery-intro mx-auto max-w-3xl text-center">
           <p className="mb-4 text-sm font-black uppercase tracking-[0.18em] text-[#9f3a2a]">Recent Work</p>
           <h2 className="font-[var(--font-heading)] text-5xl font-bold uppercase leading-[0.94] md:text-6xl">
             Real Jobs. Real Work.
@@ -131,8 +131,8 @@ export default function GalleryPreview() {
           ))}
         </div>
 
-        <FadeIn className="mt-8">
-          <div className="overflow-hidden rounded-[1.5rem] border border-black/10 bg-[#211915] shadow-xl">
+        <FadeIn className="rd-gallery-layout mt-8">
+          <div className="rd-gallery-feature overflow-hidden rounded-[1.5rem] border border-black/10 bg-[#211915] shadow-xl">
             <div className="relative flex h-[280px] items-center justify-center bg-[#211915] sm:h-[440px] lg:h-[540px]">
               <Image
                 key={activeImage.src}
@@ -156,7 +156,7 @@ export default function GalleryPreview() {
             </div>
           </div>
 
-          <div className="mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-4" aria-label="Choose a work photo">
+          <div className="rd-gallery-thumbnails mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-4" aria-label="Choose a work photo">
             {visibleImages.map((photo, index) => (
               <button key={photo.src} type="button" onClick={() => setActiveIndex(index)}
                 aria-label={`View ${photo.label}`} aria-current={activeIndex === index ? "true" : undefined}
@@ -171,7 +171,7 @@ export default function GalleryPreview() {
               </button>
             ))}
           </div>
-          <p className="mt-3 text-center text-sm leading-6 text-black/60">
+          <p className="rd-gallery-note mt-3 text-center text-sm leading-6 text-black/60">
             Photos are from real jobs. Similar before-and-after views may be taken from different spots on the same property.
           </p>
         </FadeIn>
