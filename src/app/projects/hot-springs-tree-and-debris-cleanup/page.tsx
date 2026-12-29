@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   openGraph:{title,description,url:path,images:["/images/real-work/cleanup-residential-yard-finished.webp"]},
 };
 export default function HotSpringsCleanupProject(){
-  return <main>
+  return <main className="rd-light-page rd-project-light">
     <Header/>
     <section className="section pt-32">
       <div className="container">

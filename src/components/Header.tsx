@@ -1,3 +1,5 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { areaNavLinks, serviceNavLinks, siteData } from "@/data/site";
@@ -15,9 +17,10 @@ export default function Header() {
             className="h-14 w-auto"
             priority
           />
+          <span className="rd-header-brand" aria-hidden="true"><strong>RED DIRT</strong><span>PROPERTY SERVICES LLC</span></span>
         </Link>
 
-        <nav className="hidden items-center gap-7 text-sm font-bold text-white/78 md:flex">
+        <nav className="hidden items-center gap-7 text-sm font-bold text-white/78 lg:flex">
           <div className="group relative">
             <Link
               href="/#services"
@@ -89,12 +92,21 @@ export default function Header() {
           </Link>
         </nav>
 
-        <Link
-          href={`tel:${siteData.phoneHref}`}
-          className="btn btn-primary inline-flex"
-        >
-          Call Us
-        </Link>
+        <div className="rd-header-actions">
+          <details className="rd-mobile-nav lg:hidden" onKeyDown={(event) => { if (event.key === "Escape" && event.currentTarget.open) { event.currentTarget.open = false; event.currentTarget.querySelector("summary")?.focus(); } }}>
+            <summary aria-label="Open navigation menu">Menu</summary>
+            <nav className="rd-mobile-nav-panel" aria-label="Mobile navigation" onClick={(event) => { if ((event.target as Element).closest("a")) event.currentTarget.closest("details")?.removeAttribute("open"); }}>
+              <Link href="/#services">Services</Link>
+              <Link href="/#area">Service Areas</Link>
+              <Link href="/#gallery">Recent Work</Link>
+              <Link href="/#quote">Pricing</Link>
+              <Link href="/#about">About</Link>
+              <Link href="/#quote-form">Get a Free Quote</Link>
+              <a href={`sms:${siteData.phoneHref}`}>Text Job Photos</a>
+            </nav>
+          </details>
+          <Link href={`tel:${siteData.phoneHref}`} className="btn btn-primary rd-header-call">Call Us</Link>
+        </div>
       </div>
     </header>
   );

@@ -133,11 +133,18 @@ export const siteData = {
   reviewStats: {
     label: "Real Google Reviews",
     ratingValue: 5,
-    reviewCount: 9,
+    reviewCount: 10,
     source: "Google",
+    url: "https://www.google.com/maps/search/Red+Dirt+Property+Services+LLC+Amity+Arkansas",
   },
 
   googleReviews: [
+    {
+      name: "HA Productions",
+      rating: 5,
+      source: "Google Review",
+      text: "We had a bunch of junk left from the former owners of our home. He was very quick to respond and to get to us! Very accommodating and helpful!! Hauled it all away and super quick to load it all too. Will definitely use again for any needs!!",
+    },
     {
       name: "Valarie Flora",
       rating: 5,
@@ -160,7 +167,7 @@ export const siteData = {
       name: "Jamie Goree",
       rating: 5,
       source: "Google Review",
-      text: "Outstanding experience with Red Dirt Property Services LLC! It is so refreshing to work with a local business that genuinely cares about its customers and takes immense pride in their work. They put in so much extra effort to make sure I was completely happy with the project. I was honestly shocked by how reasonable and fair their pricing was compared to other quotes I received. They deliver premium results without overcharging. Highly, highly recommend!",
+      text: "Outstanding experience with Red Dirt Property Services! It is so refreshing to work with a local business that genuinely cares about its customers and takes immense pride in their work. They put in so much extra effort to make sure I was completely happy with the project. I was honestly shocked by how reasonable and fair their pricing was compared to other quotes I received. They deliver premium results without overcharging. Highly, highly recommend!",
     },
     {
       name: "Custom Crafts by Bruce Slaton",
@@ -172,13 +179,13 @@ export const siteData = {
       name: "Katii Marrow",
       rating: 5,
       source: "Google Review",
-      text: "Great guys, honest and great at what y'all do. Will call again and send people to y'all as well.",
+      text: "Great guys,honest and great at what yall do. Will call again and send people to yall as well. Thank you for all the great work you did today.",
     },
     {
       name: "Michael Lynch",
       rating: 5,
       source: "Google Review",
-      text: "Great guy showed up on time! I 100% recommend this guy.",
+      text: "Great guy showed up on time! I 100% recommend this guy",
     },
     {
       name: "Deven Porter",
@@ -186,6 +193,41 @@ export const siteData = {
       source: "Google Review",
       text: "They are good guys and great to work with.",
     },
+    {
+      name: "Tanner Tedford",
+      rating: 5,
+      source: "Google Review",
+      text: "",
+    },
+  ],
+
+  // Verbatim public Facebook recommendations confirmed by the business owner.
+  facebookReviews: [
+      {
+          "name": "Inge Rogers",
+          "source": "Facebook recommendation",
+          "text": "Today, I needed help, I was in a dilemma and I didn’t how to find someone and I found Jake on Marketplace Facebook, he did not disappoint, he showed up within 2 hours to help me. Got the job done and I want to say that I will be calling on him for future help, he was respectful and courteous. Thank you Mr Jake"
+      },
+      {
+          "name": "Sabrina Morse",
+          "source": "Facebook recommendation",
+          "text": "Good communication. Always shows up when he says he'll be there. Great work!"
+      },
+      {
+          "name": "Donna Clopton",
+          "source": "Facebook recommendation",
+          "text": "Jake did a great job taking out some trees for me. He was very responsive to my questions, showed up on time and cleaned up all the debris. I will definitely use him again and highly recommend him."
+      },
+      {
+          "name": "Darlene Marie Wing",
+          "source": "Facebook recommendation",
+          "text": "very friendly and easy to work with they get things done quickly and efficiently I would definitely would recommend them Casey is a great guys"
+      },
+      {
+          "name": "Katii Marrow",
+          "source": "Facebook recommendation",
+          "text": "They do Great work and honest man and they come when they say there going to come and on time. They do great work I'm very happy with my yard now."
+      }
   ],
 
   faqs: [

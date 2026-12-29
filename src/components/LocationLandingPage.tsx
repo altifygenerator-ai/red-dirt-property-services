@@ -63,7 +63,7 @@ export default function LocationLandingPage({ page }: LocationLandingPageProps) 
   const schema = [serviceSchema, breadcrumbSchema];
 
   return (
-    <main>
+    <main className="rd-light-page">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}

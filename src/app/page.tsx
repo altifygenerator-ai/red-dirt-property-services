@@ -68,24 +68,24 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <main>
+    <main className="rd-light-home">
       <Header />
       <Hero />
-      <TrustStrip />
-      <GoogleReviews />
-      <SeasonalServicesSection />
-      <ServicesSection />
+      <div className="rd-home-light rd-home-white"><TrustStrip /></div>
+      <div className="rd-home-light rd-home-paper"><GoogleReviews /></div>
+      <div className="rd-home-light rd-home-white"><SeasonalServicesSection /></div>
+      <div className="rd-home-light rd-home-paper"><ServicesSection /></div>
       <VideoProofSection />
-      <BeforeAfterSection />
+      <div className="rd-home-light rd-home-white"><BeforeAfterSection /></div>
       <GalleryPreview />
-      <HotSpringsProjectCard />
-      <PricingNote />
-      <HowItWorks />
-      <WhoWeHelp />
-      <ServiceArea />
+      <div className="rd-home-light rd-home-paper"><HotSpringsProjectCard /></div>
+      <div className="rd-home-light rd-home-white"><PricingNote /></div>
+      <div className="rd-home-light rd-home-paper"><HowItWorks /></div>
+      <div className="rd-home-light rd-home-white"><WhoWeHelp /></div>
+      <div className="rd-home-light rd-home-paper"><ServiceArea /></div>
       <HotSpringsSeoSection compact />
-      <AboutSection />
-      <FAQSection />
+      <div className="rd-home-light rd-home-white"><AboutSection /></div>
+      <div className="rd-home-light rd-home-paper"><FAQSection /></div>
       <FinalCTA />
       <Footer />
     </main>

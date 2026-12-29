@@ -70,7 +70,7 @@ export default function ServiceLandingPage({ page, quoteService, quoteHint }: Se
   const priority = junk || brush;
 
   return (
-    <main>
+    <main className="rd-light-page">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
