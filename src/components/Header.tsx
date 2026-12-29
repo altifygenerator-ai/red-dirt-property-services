@@ -17,6 +17,7 @@ export default function Header() {
             className="h-14 w-auto"
             priority
           />
+          <span className="rd-header-brand" aria-hidden="true"><strong>RED DIRT</strong><span>PROPERTY SERVICES LLC</span></span>
         </Link>
 
         <nav className="hidden items-center gap-7 text-sm font-bold text-white/78 lg:flex">

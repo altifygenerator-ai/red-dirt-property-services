@@ -78,7 +78,7 @@ export default function HotSpringsPage() {
   };
 
   return (
-    <main>
+    <main className="rd-light-page">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
