@@ -853,3 +853,41 @@ h4 {
 @media (max-width: 640px) {
   .rd-fresh-hero-description { font-size: 1rem; line-height: 1.6; }
 }
+
+/* Keep platform ratings distinct and make the full review list easy to browse. */
+.rd-facebook-summary {
+  border-top: 1px solid rgba(127,127,127,.28);
+  margin-top: .85rem;
+  padding-top: .65rem;
+}
+.rd-facebook-summary strong { margin: 0; font-size: .9rem; text-transform: none; }
+.rd-review-recommended { color: #d4e4ff; font-size: .84rem; font-weight: 700; }
+.rd-home-light .rd-review-recommended, .rd-light-page .rd-review-recommended { color: #28568b; }
+.rd-review-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 16px;
+  font-size: .9rem;
+  font-weight: 700;
+}
+.rd-review-controls > div { display: flex; gap: 8px; flex-shrink: 0; }
+.rd-review-controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #aaa;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font: 700 1.65rem/1 Arial, sans-serif;
+  cursor: pointer;
+}
+.rd-review-controls button:hover, .rd-review-controls button:focus-visible {
+  color: white;
+  background: #9f3a2a;
+  border-color: #9f3a2a;
+}
+.rd-review-card-top { align-items: baseline; }
