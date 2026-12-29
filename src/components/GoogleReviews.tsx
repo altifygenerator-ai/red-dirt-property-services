@@ -21,16 +21,17 @@ export default function GoogleReviews() {
       <div className="container">
         <FadeIn className="rd-reviews-head">
           <div>
-            <p className="eyebrow">Google Reviews</p>
+            <p className="eyebrow">Customer Reviews</p>
             <h2>Local Folks Back The Work.</h2>
           </div>
 
           <div className="rd-reviews-score" aria-label={`${siteData.reviewStats.ratingValue} out of 5 stars, ${siteData.reviewStats.reviewCount} Google reviews`}>
-            <span className="rd-reviews-score-stars">★★★★★</span>
+            <span className="rd-reviews-score-stars" aria-hidden="true">★★★★★</span>
             <strong>{siteData.reviewStats.label}</strong>
             <span>
               {siteData.reviewStats.reviewCount} reviews on Google with a {siteData.reviewStats.ratingValue.toFixed(1)}-star average.
             </span>
+            <a className="rd-review-source-link" href={siteData.reviewStats.url} target="_blank" rel="noopener noreferrer">Read reviews on Google ↗</a>
           </div>
         </FadeIn>
       </div>
@@ -43,7 +44,7 @@ export default function GoogleReviews() {
                 <Stars rating={review.rating} />
                 <span>{review.source}</span>
               </div>
-              <p>“{review.text}”</p>
+              {review.text ? <p>“{review.text}”</p> : <p className="rd-review-rating-only">Rated {review.rating} stars on Google.</p>}
               <footer>
                 <strong>{review.name}</strong>
                 <span>Google review</span>
