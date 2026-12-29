@@ -891,3 +891,14 @@ h4 {
   border-color: #9f3a2a;
 }
 .rd-review-card-top { align-items: baseline; }
+
+/* Keep all five verified Google stars gold; separate the source link from the count. */
+.rd-reviews-score > span:not(.rd-reviews-score-stars) {
+  display: block;
+  margin-top: .4rem;
+  font-size: .92rem;
+  line-height: 1.45;
+}
+.rd-reviews-section .rd-review-card-top .rd-review-stars > span {
+  color: inherit;
+}
