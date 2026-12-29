@@ -4,11 +4,11 @@ import Link from "next/link";
 export default function HotSpringsProjectCard() {
   return <section className="section bg-[#211915]">
     <div className="container grid gap-6 lg:grid-cols-2 lg:items-center">
-      <div className="grid grid-cols-2 gap-2">
+      <div className="rd-project-duo grid grid-cols-2 gap-2">
         {[
           {file:"tree-limbs-property-site.webp",label:"Before cleanup",alt:"Large branch and debris pile on a Hot Springs property"},
           {file:"cleanup-residential-yard-finished.webp",label:"After cleanup",alt:"Hot Springs yard after debris was removed"},
-        ].map(photo=><figure key={photo.file} className="overflow-hidden rounded-xl border border-white/10 bg-[#171717]">
+        ].map(photo=><figure key={photo.file} className="rd-project-photo overflow-hidden rounded-xl border border-white/10 bg-[#171717]">
           <Image src={"/images/real-work/"+photo.file} alt={photo.alt} width={960} height={1280} sizes="(max-width: 1024px) 50vw, 25vw" className="aspect-[3/4] w-full object-cover"/>
           <figcaption className="p-3 text-sm text-white/80">{photo.label}</figcaption>
         </figure>)}
